@@ -2,11 +2,14 @@ package com.example.lab_week_05
 
 import android.os.Bundle
 import android.util.Log
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import com.example.lab_week_05.api.CatApiService
+import com.example.lab_week_05.model.GlideLoader
 import com.example.lab_week_05.model.ImageData
+import com.example.lab_week_05.model.ImageLoader
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
@@ -33,6 +36,16 @@ class MainActivity : AppCompatActivity() {
         findViewById(R.id.api_response)
     }
 
+    // ImageView untuk menampilkan gambar
+    private val imageResultView: ImageView by lazy {
+        findViewById(R.id.image_result)
+    }
+
+    // ImageLoader pakai Glide
+    private val imageLoader: ImageLoader by lazy {
+        GlideLoader(this)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -55,9 +68,18 @@ class MainActivity : AppCompatActivity() {
             ) {
                 if (response.isSuccessful) {
                     val images = response.body()
-                    val firstImage = images?.firstOrNull()?.imageUrl ?: "No URL"
+                    val firstImage = images?.firstOrNull()?.imageUrl.orEmpty()
+
+                    // tampilkan URL di TextView
                     apiResponseView.text =
                         getString(R.string.image_placeholder, firstImage)
+
+                    // load gambar ke ImageView pakai Glide
+                    if (firstImage.isNotBlank()) {
+                        imageLoader.loadImage(firstImage, imageResultView)
+                    } else {
+                        Log.d(MAIN_ACTIVITY, "Missing image URL")
+                    }
                 } else {
                     Log.e(
                         MAIN_ACTIVITY,
