@@ -8,6 +8,5 @@ interface CatApiService {
     @GET("images/search")
     fun searchImages(
         @Query("limit") limit: Int,
-        @Query("size") format: String
-    ): Call<String>
+        @Query("size") format: String ) : Call<List<ImageData>>
 }
